@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MassForge 5K — Bulk Image &amp; Audio Generator</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col">
+
+  <!-- Top Header -->
+  <header class="border-b border-slate-800 bg-slate-900/80 backdrop-blur-md sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center shrink-0 shadow-lg shadow-indigo-600/30">
+          <i data-lucide="layers" class="w-5 h-5"></i>
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-base sm:text-lg font-bold tracking-tight text-white truncate">MassForge 5K</h1>
+          <p class="text-xs text-slate-400 hidden sm:block truncate">One-Click 5,000 Image &amp; 5,000 Audio Platform</p>
+        </div>
+      </div>
+
+      <!-- Live Counters -->
+      <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+        <div class="px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 text-xs flex items-center gap-1.5">
+          <i data-lucide="image" class="w-3.5 h-3.5 text-sky-400"></i>
+          <span id="hdr-img-count" class="font-semibold text-white">0</span>
+          <span class="text-slate-400 hidden md:inline">Images</span>
+        </div>
+        <div class="px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 text-xs flex items-center gap-1.5">
+          <i data-lucide="music" class="w-3.5 h-3.5 text-emerald-400"></i>
+          <span id="hdr-aud-count" class="font-semibold text-white">0</span>
+          <span class="text-slate-400 hidden md:inline">Audio</span>
+        </div>
+        <button id="btn-erase-all-top" class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 disabled:opacity-40 disabled:pointer-events-none text-white text-xs font-semibold flex items-center gap-1.5 transition shadow-sm">
+          <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+          <span>Erase All</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-5 space-y-5">
+
+    <!-- One-Click Control Deck -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+      <!-- Batch Configuration & One-Click Launch -->
+      <div class="lg:col-span-8 bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm sm:text-base font-semibold text-white">One-Click Batch Generator</h2>
+            <p class="text-xs text-slate-400">Synthesize up to 5,000 procedural PNG images and 5,000 WAV audio clips in-browser, then erase anytime.</p>
+          </div>
+          <span id="status-pill" class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-slate-800 text-slate-300 border border-slate-700">
+            Idle • 0 Assets
+          </span>
+        </div>
+
+        <!-- Settings Row -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div>
+            <label for="cfg-img-count" class="text-[11px] font-medium text-slate-400 block mb-1">Image Count</label>
+            <select id="cfg-img-count" class="w-full rounded-lg bg-slate-800 border border-slate-700 px-2.5 py-2 text-xs font-semibold text-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="5000" selected>5,000 Images</option>
+              <option value="2500">2,500 Images</option>
+              <option value="1000">1,000 Images</option>
+              <option value="500">500 Images</option>
+            </select>
+          </div>
+          <div>
+            <label for="cfg-img-style" class="text-[11px] font-medium text-slate-400 block mb-1">Image Style</label>
+            <select id="cfg-img-style" class="w-full rounded-lg bg-slate-800 border border-slate-700 px-2.5 py-2 text-xs font-semibold text-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="mixed">Mixed Procedural</option>
+              <option value="geometric">Geometric Art</option>
+              <option value="gradient">Gradient Mesh</option>
+              <option value="pixel">Pixel Sprite</option>
+            </select>
+          </div>
+          <div>
+            <label for="cfg-aud-count" class="text-[11px] font-medium text-slate-400 block mb-1">Audio Count</label>
+            <select id="cfg-aud-count" class="w-full rounded-lg bg-slate-800 border border-slate-700 px-2.5 py-2 text-xs font-semibold text-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="5000" selected>5,000 Audio Clips</option>
+              <option value="2500">2,500 Audio Clips</option>
+              <option value="1000">1,000 Audio Clips</option>
+              <option value="500">500 Audio Clips</option>
+            </select>
+          </div>
+          <div>
+            <label for="cfg-aud-style" class="text-[11px] font-medium text-slate-400 block mb-1">Audio Synth</label>
+            <select id="cfg-aud-style" class="w-full rounded-lg bg-slate-800 border border-slate-700 px-2.5 py-2 text-xs font-semibold text-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="mixed">Mixed Synth</option>
+              <option value="chime">Harmonic Chime</option>
+              <option value="pulse">Bass Pulse</option>
+              <option value="sweep">Sci-Fi Sweep</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Primary Action Buttons -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1">
+          <button id="btn-gen-both" class="py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 transition shadow-lg shadow-indigo-600/20">
+            <i data-lucide="zap" class="w-4 h-4"></i>
+            <span>Generate 5K + 5K</span>
+          </button>
+          <button id="btn-gen-img" class="py-2.5 px-4 rounded-xl bg-sky-600/20 hover:bg-sky-600/30 border border-sky-500/40 text-sky-300 text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 transition">
+            <i data-lucide="image-plus" class="w-4 h-4"></i>
+            <span>5,000 Images Only</span>
+          </button>
+          <button id="btn-gen-aud" class="py-2.5 px-4 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/40 text-emerald-300 text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 transition">
+            <i data-lucide="audio-waveform" class="w-4 h-4"></i>
+            <span>5,000 Audio Only</span>
+          </button>
+        </div>
+
+        <!-- Progress Bar -->
+        <div id="progress-wrap" class="hidden space-y-1.5 pt-1">
+          <div class="flex justify-between text-xs">
+            <span id="progress-label" class="text-slate-300 font-medium">Generating...</span>
+            <span id="progress-pct" class="text-indigo-400 font-mono font-semibold">0%</span>
+          </div>
+          <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+            <div id="progress-bar" class="h-full bg-indigo-500 transition-all duration-100" style="width: 0%"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Storage & Erase Control Card -->
+      <div class="lg:col-span-4 bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 flex flex-col justify-between gap-4">
+        <div class="space-y-3">
+          <h2 class="text-sm font-semibold text-white flex items-center gap-2">
+            <i data-lucide="hard-drive" class="w-4 h-4 text-rose-400"></i>
+            Vault &amp; Erase Controls
+          </h2>
+          <div class="grid grid-cols-2 gap-2.5 text-xs">
+            <div class="bg-slate-800/70 border border-slate-800 rounded-xl p-3">
+              <div class="text-slate-400">Total Assets</div>
+              <div id="stat-total" class="text-lg font-bold text-white mt-0.5">0</div>
+            </div>
+            <div class="bg-slate-800/70 border border-slate-800 rounded-xl p-3">
+              <div class="text-slate-400">Export Footprint</div>
+              <div id="stat-size" class="text-lg font-bold text-white mt-0.5">0 MB</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="space-y-2">
+          <button id="btn-erase-all" class="w-full py-2.5 px-4 rounded-xl bg-rose-600 hover:bg-rose-500 disabled:opacity-40 disabled:pointer-events-none text-white text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 transition">
+            <i data-lucide="trash-2" class="w-4 h-4"></i>
+            <span>Erase All Generated Assets</span>
+          </button>
+          <div class="grid grid-cols-2 gap-2">
+            <button id="btn-erase-img" class="py-2 px-3 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:opacity-40 disabled:pointer-events-none text-slate-300 text-xs font-medium transition">
+              Erase Images
+            </button>
+            <button id="btn-erase-aud" class="py-2 px-3 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:opacity-40 disabled:pointer-events-none text-slate-300 text-xs font-medium transition">
+              Erase Audio
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Browser / Gallery Section -->
+    <section class="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden">
+      <!-- Tabs & Search Toolbar -->
+      <div class="p-4 border-b border-slate-800 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center bg-slate-800 p-1 rounded-xl">
+          <button id="tab-images" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white transition">
+            Images (<span id="tab-img-num">0</span>)
+          </button>
+          <button id="tab-audio" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:text-white transition">
+            Audio (<span id="tab-aud-num">0</span>)
+          </button>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="relative">
+            <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2"></i>
+            <input id="search-input" type="text" placeholder="Filter by ID or style..." class="pl-8 pr-3 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-xs text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 w-44 sm:w-56" />
+          </div>
+          <button id="btn-export-manifest" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-medium text-slate-200 flex items-center gap-1.5 disabled:opacity-40 disabled:pointer-events-none transition">
+            <i data-lucide="file-json" class="w-3.5 h-3.5 text-indigo-400"></i>
+            <span>Export Manifest</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Grid Content -->
+      <div id="asset-grid" class="p-4 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3 min-h-[280px]">
+        <!-- Populated by JS -->
+      </div>
+
+      <!-- Pagination Footer -->
+      <div id="pagination-bar" class="px-4 py-3 border-t border-slate-800 bg-slate-900/60 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
+        <span id="page-info">Showing 0 of 0</span>
+        <div class="flex items-center gap-1.5">
+          <button id="btn-prev-page" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:opacity-40 disabled:pointer-events-none text-slate-200 font-medium transition">Prev</button>
+          <span id="page-num-label" class="px-2 font-mono text-slate-300">1 / 1</span>
+          <button id="btn-next-page" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:opacity-40 disabled:pointer-events-none text-slate-200 font-medium transition">Next</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Toast -->
+  <div id="toast" class="hidden fixed bottom-5 right-5 z-50 bg-slate-800 border border-slate-700 text-white text-xs font-medium px-4 py-2.5 rounded-xl shadow-xl flex items-center gap-2">
+    <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i>
+    <span id="toast-msg"></span>
+  </div>
+
+  <script>
+    const PAGE_SIZE = 24;
+
+    const state = {
+      images: [],
+      audios: [],
+      activeTab: 'images',
+      page: 1,
+      search: '',
+      isGenerating: false,
+      audioCtx: null,
+      activeSource: null,
+      playingId: null,
+      objectUrls: []
+    };
+
+    // Fast deterministic PRNG (Mulberry32)
+    function mulberry32(a) {
+      return function () {
+        let t = (a += 0x6d2b79f5);
+        t = Math.imul(t ^ (t >>> 15), t | 1);
+        t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 3200);
+    }
+
+    function updateCounters() {
+      const imgN = state.images.length;
+      const audN = state.audios.length;
+      const total = imgN + audN;
+
+      document.getElementById('hdr-img-count').textContent = imgN.toLocaleString();
+      document.getElementById('hdr-aud-count').textContent = audN.toLocaleString();
+      document.getElementById('tab-img-num').textContent = imgN.toLocaleString();
+      document.getElementById('tab-aud-num').textContent = audN.toLocaleString();
+      document.getElementById('stat-total').textContent = total.toLocaleString();
+
+      // Estimated size: ~18KB per 256x256 PNG, ~26KB per 0.6s WAV
+      const mb = ((imgN * 18 + audN * 26) / 1024).toFixed(1);
+      document.getElementById('stat-size').textContent = `${mb} MB`;
+
+      const pill = document.getElementById('status-pill');
+      pill.textContent = total > 0 ? `Ready • ${total.toLocaleString()} Assets` : 'Idle • 0 Assets';
+
+      const hasAny = total > 0;
+      document.getElementById('btn-erase-all').disabled = !hasAny;
+      document.getElementById('btn-erase-all-top').disabled = !hasAny;
+      document.getElementById('btn-erase-img').disabled = imgN === 0;
+      document.getElementById('btn-erase-aud').disabled = audN === 0;
+      document.getElementById('btn-export-manifest').disabled = !hasAny;
+    }
+
+    // Procedural Canvas Image Renderer
+    function drawImageAsset(canvas, item) {
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width;
+      const h = canvas.height;
+      const rng = mulberry32(item.seed);
+
+      const hue1 = Math.floor(rng() * 360);
+      const hue2 = (hue1 + 40 + Math.floor(rng() * 140)) % 360;
+
+      const grad = ctx.createLinearGradient(0, 0, w, h);
+      grad.addColorStop(0, `hsl(${hue1}, 75%, 22%)`);
+      grad.addColorStop(1, `hsl(${hue2}, 80%, 42%)`);
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, w, h);
+
+      if (item.style === 'geometric') {
+        for (let i = 0; i < 8; i++) {
+          ctx.fillStyle = `hsla(${(hue1 + i * 35) % 360}, 85%, 65%, 0.35)`;
+          ctx.beginPath();
+          const x = rng() * w;
+          const y = rng() * h;
+          const r = 12 + rng() * (w * 0.28);
+          if (i % 2 === 0) {
+            ctx.arc(x, y, r, 0, Math.PI * 2);
+            ctx.fill();
+          } else {
+            ctx.fillRect(x - r / 2, y - r / 2, r, r);
+          }
+        }
+      } else if (item.style === 'pixel') {
+        const grid = 8;
+        const cell = w / grid;
+        for (let gx = 0; gx < grid / 2; gx++) {
+          for (let gy = 0; gy < grid; gy++) {
+            if (rng() > 0.45) {
+              ctx.fillStyle = `hsl(${(hue2 + gy * 15) % 360}, 90%, 68%)`;
+              ctx.fillRect(gx * cell, gy * cell, cell, cell);
+              ctx.fillRect((grid - 1 - gx) * cell, gy * cell, cell, cell);
+            }
+          }
+        }
+      } else {
+        // Gradient mesh / orbs
+        for (let i = 0; i < 4; i++) {
+          const rx = rng() * w;
+          const ry = rng() * h;
+          const rad = w * (0.25 + rng() * 0.4);
+          const rg = ctx.createRadialGradient(rx, ry, 2, rx, ry, rad);
+          rg.addColorStop(0, `hsla(${(hue2 + i * 50) % 360}, 95%, 70%, 0.65)`);
+          rg.addColorStop(1, 'transparent');
+          ctx.fillStyle = rg;
+          ctx.fillRect(0, 0, w, h);
+        }
+      }
+    }
+
+    // Synthesize PCM Float32 samples for an audio asset
+    function synthesizeSamples(item, sampleRate = 22050) {
+      const duration = 0.55;
+      const length = Math.floor(sampleRate * duration);
+      const samples = new Float32Array(length);
+      const rng = mulberry32(item.seed);
+      const baseFreq = item.freq;
+
+      for (let i = 0; i < length; i++) {
+        const t = i / sampleRate;
+        const env = Math.exp(-t * 5.2) * Math.min(1, t / 0.015);
+        let val = 0;
+
+        if (item.style === 'chime') {
+          val =
+            0.55 * Math.sin(2 * Math.PI * baseFreq * t) +
+            0.3 * Math.sin(2 * Math.PI * baseFreq * 1.5 * t) +
+            0.15 * Math.sin(2 * Math.PI * baseFreq * 2.0 * t);
+        } else if (item.style === 'pulse') {
+          const f = baseFreq * 0.35;
+          val = Math.tanh(2.2 * Math.sin(2 * Math.PI * f * t));
+        } else if (item.style === 'sweep') {
+          const sweepFreq = baseFreq * (1 + t * 2.4);
+          val = Math.sin(2 * Math.PI * sweepFreq * t);
+        } else {
+          const mod = Math.sin(2 * Math.PI * (2 + rng() * 6) * t);
+          val = Math.sin(2 * Math.PI * baseFreq * t + mod * 1.5);
+        }
+        samples[i] = val * env * 0.45;
+      }
+      return { samples, sampleRate };
+    }
+
+    // Encode Float32Array to WAV Blob
+    function encodeWav(samples, sampleRate) {
+      const buffer = new ArrayBuffer(44 + samples.length * 2);
+      const view = new DataView(buffer);
+      const writeStr = (offset, str) => {
+        for (let i = 0; i < str.length; i++) view.setUint8(offset + i, str.charCodeAt(i));
+      };
+      writeStr(0, 'RIFF');
+      view.setUint32(4, 36 + samples.length * 2, true);
+      writeStr(8, 'WAVE');
+      writeStr(12, 'fmt ');
+      view.setUint32(16, 16, true);
+      view.setUint16(20, 1, true);
+      view.setUint16(22, 1, true);
+      view.setUint32(24, sampleRate, true);
+      view.setUint32(28, sampleRate * 2, true);
+      view.setUint16(32, 2, true);
+      view.setUint16(34, 16, true);
+      writeStr(36, 'data');
+      view.setUint32(40, samples.length * 2, true);
+
+      let offset = 44;
+      for (let i = 0; i < samples.length; i++) {
+        const s = Math.max(-1, Math.min(1, samples[i]));
+        view.setInt16(offset, s < 0 ? s * 0x8000 : s * 0x7fff, true);
+        offset += 2;
+      }
+      return new Blob([buffer], { type: 'audio/wav' });
+    }
+
+    function playAudioAsset(item) {
+      if (!state.audioCtx) {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) {
+          showToast('Web Audio is not supported in this browser.');
+          return;
+        }
+        state.audioCtx = new AudioCtx();
+      }
+      if (state.audioCtx.state === 'suspended') {
+        state.audioCtx.resume();
+      }
+      if (state.activeSource) {
+        try { state.activeSource.stop(); } catch (e) {}
+      }
+
+      const { samples, sampleRate } = synthesizeSamples(item);
+      const buf = state.audioCtx.createBuffer(1, samples.length, sampleRate);
+      buf.getChannelData(0).set(samples);
+
+      const src = state.audioCtx.createBufferSource();
+      src.buffer = buf;
+      src.connect(state.audioCtx.destination);
+      src.start();
+      state.activeSource = src;
+      state.playingId = item.id;
+      src.onended = () => {
+        if (state.playingId === item.id) {
+          state.playingId = null;
+          renderGrid();
+        }
+      };
+      renderGrid();
+    }
+
+    function downloadImageAsset(item) {
+      const c = document.createElement('canvas');
+      c.width = 256;
+      c.height = 256;
+      drawImageAsset(c, item);
+      const link = document.createElement('a');
+      link.download = `${item.id}.png`;
+      link.href = c.toDataURL('image/png');
+      link.click();
+    }
+
+    function downloadAudioAsset(item) {
+      const { samples, sampleRate } = synthesizeSamples(item);
+      const blob = encodeWav(samples, sampleRate);
+      const url = URL.createObjectURL(blob);
+      state.objectUrls.push(url);
+      const link = document.createElement('a');
+      link.download = `${item.id}.wav`;
+      link.href = url;
+      link.click();
+    }
+
+    // Chunked non-blocking generation up to 5,000 + 5,000
+    async function runBatchGeneration(doImages, doAudios) {
+      if (state.isGenerating) return;
+      state.isGenerating = true;
+
+      const imgTarget = doImages ? parseInt(document.getElementById('cfg-img-count').value, 10) : 0;
+      const audTarget = doAudios ? parseInt(document.getElementById('cfg-aud-count').value, 10) : 0;
+      const imgStyleCfg = document.getElementById('cfg-img-style').value;
+      const audStyleCfg = document.getElementById('cfg-aud-style').value;
+      const totalTarget = imgTarget + audTarget;
+
+      const progWrap = document.getElementById('progress-wrap');
+      const progBar = document.getElementById('progress-bar');
+      const progLabel = document.getElementById('progress-label');
+      const progPct = document.getElementById('progress-pct');
+      progWrap.classList.remove('hidden');
+
+      const imgStyles = ['geometric', 'gradient', 'pixel'];
+      const audStyles = ['chime', 'pulse', 'sweep', 'ambient'];
+      const baseSeed = Date.now() & 0xfffffff;
+      const CHUNK = 500;
+
+      if (doImages) state.images = [];
+      if (doAudios) state.audios = [];
+
+      let done = 0;
+
+      for (let i = 0; i < imgTarget; i += CHUNK) {
+        const end = Math.min(i + CHUNK, imgTarget);
+        for (let k = i; k < end; k++) {
+          const style = imgStyleCfg === 'mixed' ? imgStyles[k % imgStyles.length] : imgStyleCfg;
+          state.images.push({
+            id: `img_${String(k + 1).padStart(4, '0')}`,
+            seed: baseSeed + k * 7919,
+            style
+          });
+        }
+        done += end - i;
+        const pct = Math.round((done / totalTarget) * 100);
+        progBar.style.width = `${pct}%`;
+        progPct.textContent = `${pct}%`;
+        progLabel.textContent = `Generating images (${end.toLocaleString()} / ${imgTarget.toLocaleString()})...`;
+        await new Promise(r => requestAnimationFrame(r));
+      }
+
+      for (let i = 0; i < audTarget; i += CHUNK) {
+        const end = Math.min(i + CHUNK, audTarget);
+        for (let k = i; k < end; k++) {
+          const style = audStyleCfg === 'mixed' ? audStyles[k % audStyles.length] : audStyleCfg;
+          const freq = 180 + ((k * 37) % 720);
+          state.audios.push({
+            id: `aud_${String(k + 1).padStart(4, '0')}`,
+            seed: baseSeed + 99991 + k * 6271,
+            style,
+            freq
+          });
+        }
+        done += end - i;
+        const pct = Math.round((done / totalTarget) * 100);
+        progBar.style.width = `${pct}%`;
+        progPct.textContent = `${pct}%`;
+        progLabel.textContent = `Generating audio (${end.toLocaleString()} / ${audTarget.toLocaleString()})...`;
+        await new Promise(r => requestAnimationFrame(r));
+      }
+
+      state.isGenerating = false;
+      state.page = 1;
+      if (!doImages && doAudios) setActiveTab('audio');
+      else if (doImages && !doAudios) setActiveTab('images');
+
+      setTimeout(() => progWrap.classList.add('hidden'), 500);
+      updateCounters();
+      renderGrid();
+      showToast(`Generated ${imgTarget.toLocaleString()} images & ${audTarget.toLocaleString()} audio clips.`);
+    }
+
+    function eraseAssets(which) {
+      if (state.activeSource) {
+        try { state.activeSource.stop(); } catch (e) {}
+        state.activeSource = null;
+      }
+      state.playingId = null;
+
+      state.objectUrls.forEach(u => URL.revokeObjectURL(u));
+      state.objectUrls = [];
+
+      if (which === 'all' || which === 'images') state.images = [];
+      if (which === 'all' || which === 'audio') state.audios = [];
+      state.page = 1;
+      updateCounters();
+      renderGrid();
+      showToast(
+        which === 'all'
+          ? 'Erased all generated images and audio from memory.'
+          : `Erased all generated ${which}.`
+      );
+    }
+
+    function getFilteredItems() {
+      const list = state.activeTab === 'images' ? state.images : state.audios;
+      const q = state.search.trim().toLowerCase();
+      if (!q) return list;
+      return list.filter(item => item.id.includes(q) || item.style.includes(q));
+    }
+
+    function renderGrid() {
+      const grid = document.getElementById('asset-grid');
+      const items = getFilteredItems();
+      const totalPages = Math.max(1, Math.ceil(items.length / PAGE_SIZE));
+      if (state.page > totalPages) state.page = totalPages;
+
+      const start = (state.page - 1) * PAGE_SIZE;
+      const slice = items.slice(start, start + PAGE_SIZE);
+
+      document.getElementById('page-info').textContent =
+        items.length === 0
+          ? 'Showing 0 of 0'
+          : `Showing ${(start + 1).toLocaleString()}–${(start + slice.length).toLocaleString()} of ${items.length.toLocaleString()}`;
+      document.getElementById('page-num-label').textContent = `${state.page} / ${totalPages}`;
+      document.getElementById('btn-prev-page').disabled = state.page <= 1;
+      document.getElementById('btn-next-page').disabled = state.page >= totalPages;
+
+      grid.innerHTML = '';
+
+      if (slice.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full py-14 text-center space-y-2">
+            <div class="w-11 h-11 rounded-2xl bg-slate-800 text-slate-400 flex items-center justify-center mx-auto">
+              <i data-lucide="${state.activeTab === 'images' ? 'image' : 'music'}" class="w-5 h-5"></i>
+            </div>
+            <p class="text-sm font-medium text-slate-300">No ${state.activeTab} in vault</p>
+            <p class="text-xs text-slate-500">Click <strong>Generate 5K + 5K</strong> above to synthesize assets in one click.</p>
+          </div>
+        `;
+        lucide.createIcons();
+        return;
+      }
+
+      if (state.activeTab === 'images') {
+        slice.forEach(item => {
+          const card = document.createElement('div');
+          card.className = 'bg-slate-800/70 border border-slate-700/80 rounded-xl overflow-hidden flex flex-col';
+
+          const canvas = document.createElement('canvas');
+          canvas.width = 128;
+          canvas.height = 128;
+          canvas.className = 'w-full aspect-square object-cover block';
+          drawImageAsset(canvas, item);
+
+          const meta = document.createElement('div');
+          meta.className = 'p-2 flex items-center justify-between gap-1';
+          meta.innerHTML = `
+            <div class="min-w-0">
+              <div class="text-[11px] font-semibold text-white truncate">${item.id}.png</div>
+              <div class="text-[10px] text-slate-400 capitalize">${item.style}</div>
+            </div>
+            <button title="Download PNG" class="dl-img-btn p-1.5 rounded-lg bg-slate-700 hover:bg-indigo-600 text-slate-200 transition shrink-0">
+              <i data-lucide="download" class="w-3.5 h-3.5"></i>
+            </button>
+          `;
+          meta.querySelector('.dl-img-btn').addEventListener('click', () => downloadImageAsset(item));
+
+          card.appendChild(canvas);
+          card.appendChild(meta);
+          grid.appendChild(card);
+        });
+      } else {
+        slice.forEach(item => {
+          const isPlaying = state.playingId === item.id;
+          const card = document.createElement('div');
+          card.className = `bg-slate-800/70 border rounded-xl p-3 flex flex-col justify-between gap-2.5 ${
+            isPlaying ? 'border-emerald-500 bg-emerald-950/30' : 'border-slate-700/80'
+          }`;
+          card.innerHTML = `
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <div class="text-xs font-semibold text-white truncate">${item.id}.wav</div>
+                <div class="text-[11px] text-slate-400 capitalize">${item.style} • ${item.freq}Hz</div>
+              </div>
+              <span class="px-1.5 py-0.5 rounded bg-slate-900 text-[10px] font-mono text-emerald-400">0.55s</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button class="play-aud-btn flex-1 py-1.5 rounded-lg ${
+                isPlaying ? 'bg-emerald-600 text-white' : 'bg-slate-700 hover:bg-emerald-600 text-slate-100'
+              } text-[11px] font-semibold flex items-center justify-center gap-1 transition">
+                <i data-lucide="${isPlaying ? 'volume-2' : 'play'}" class="w-3 h-3"></i>
+                <span>${isPlaying ? 'Playing' : 'Play'}</span>
+              </button>
+              <button title="Download WAV" class="dl-aud-btn p-1.5 rounded-lg bg-slate-700 hover:bg-indigo-600 text-slate-200 transition">
+                <i data-lucide="download" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+          `;
+          card.querySelector('.play-aud-btn').addEventListener('click', () => playAudioAsset(item));
+          card.querySelector('.dl-aud-btn').addEventListener('click', () => downloadAudioAsset(item));
+          grid.appendChild(card);
+        });
+      }
+      lucide.createIcons();
+    }
+
+    function setActiveTab(tab) {
+      state.activeTab = tab;
+      state.page = 1;
+      const tImg = document.getElementById('tab-images');
+      const tAud = document.getElementById('tab-audio');
+      if (tab === 'images') {
+        tImg.className = 'px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white transition';
+        tAud.className = 'px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:text-white transition';
+      } else {
+        tAud.className = 'px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 text-white transition';
+        tImg.className = 'px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:text-white transition';
+      }
+      renderGrid();
+    }
+
+    // Bindings
+    document.getElementById('btn-gen-both').addEventListener('click', () => runBatchGeneration(true, true));
+    document.getElementById('btn-gen-img').addEventListener('click', () => runBatchGeneration(true, false));
+    document.getElementById('btn-gen-aud').addEventListener('click', () => runBatchGeneration(false, true));
+
+    document.getElementById('btn-erase-all').addEventListener('click', () => eraseAssets('all'));
+    document.getElementById('btn-erase-all-top').addEventListener('click', () => eraseAssets('all'));
+    document.getElementById('btn-erase-img').addEventListener('click', () => eraseAssets('images'));
+    document.getElementById('btn-erase-aud').addEventListener('click', () => eraseAssets('audio'));
+
+    document.getElementById('tab-images').addEventListener('click', () => setActiveTab('images'));
+    document.getElementById('tab-audio').addEventListener('click', () => setActiveTab('audio'));
+
+    document.getElementById('search-input').addEventListener('input', (e) => {
+      state.search = e.target.value;
+      state.page = 1;
+      renderGrid();
+    });
+
+    document.getElementById('btn-prev-page').addEventListener('click', () => {
+      if (state.page > 1) {
+        state.page--;
+        renderGrid();
+      }
+    });
+    document.getElementById('btn-next-page').addEventListener('click', () => {
+      const totalPages = Math.max(1, Math.ceil(getFilteredItems().length / PAGE_SIZE));
+      if (state.page < totalPages) {
+        state.page++;
+        renderGrid();
+      }
+    });
+
+    document.getElementById('btn-export-manifest').addEventListener('click', () => {
+      const payload = {
+        generatedAt: new Date().toISOString(),
+        imageCount: state.images.length,
+        audioCount: state.audios.length,
+        images: state.images,
+        audios: state.audios
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      state.objectUrls.push(url);
+      const link = document.createElement('a');
+      link.download = `massforge-manifest-${Date.now()}.json`;
+      link.href = url;
+      link.click();
+      showToast('Exported asset manifest JSON.');
+    });
+
+    // Init
+    lucide.createIcons();
+    updateCounters();
+    renderGrid();
+  </script>
+</body>
+</html>
